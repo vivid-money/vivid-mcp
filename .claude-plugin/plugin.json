@@ -1,7 +1,7 @@
 {
   "name": "vivid-mcp",
-  "version": "1.0.0",
-  "description": "Read your Vivid Business accounts, cards and transactions from your AI assistant. Read-only.",
+  "version": "1.1.0",
+  "description": "Read your Vivid Business accounts, cards and transactions from your AI assistant, and prepare payment drafts your team sends in the Vivid app.",
   "author": {
     "name": "Vivid Money",
     "url": "https://vivid.money"

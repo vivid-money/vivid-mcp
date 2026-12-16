@@ -9,7 +9,7 @@
 ### Ask your AI assistant about your Vivid Business account
 
 Connect Claude, ChatGPT, Codex or VS Code to Vivid.<br>
-Sign in once, then ask about your accounts, cards and transactions. Read-only.
+Sign in once, then ask about your accounts, cards and transactions, and prepare payments for your team to send.
 
 <br>
 
@@ -29,19 +29,22 @@ Sign in once, then ask about your accounts, cards and transactions. Read-only.
 
 ## What it does
 
-Vivid MCP is a remote [Model Context Protocol](https://modelcontextprotocol.io) server for Vivid Business. After you sign in and give access, your AI assistant can read data of the company you choose:
+Vivid MCP is a remote [Model Context Protocol](https://modelcontextprotocol.io) server for Vivid Business. After you sign in and give access, your AI assistant can work with the company you choose:
 
-- accounts with their balances and bank details
-- cards with their limits and what has been spent against them
-- transactions of the last 90 days
+- read accounts with their balances and bank details
+- read cards with their limits and what has been spent against them
+- read transactions of the last 90 days
+- read your saved recipients
+- prepare EUR SEPA payments as drafts, which your team checks and sends in the Vivid app
 
 Example questions:
 
 - "What is the balance on my EUR account?"
 - "List the card payments from last week."
 - "How much is left on the limit of my team's cards?"
+- "Prepare a payment of €1,200 to Muster GmbH for invoice 2026-114."
 
-Vivid MCP is read-only. The assistant cannot send money, issue or change cards, or edit anything in your account.
+The assistant cannot send money. A payment draft it prepares goes out only when a person on your team sends it in the Vivid app, with your usual approvals. The assistant cannot issue or change cards or edit anything else in your account.
 
 > **MCP server URL:** `https://api.prime.vivid.money/mcp`
 
@@ -117,7 +120,7 @@ Start the server from the editor. VS Code opens a browser window to sign in. Pic
 
 1. Your assistant calls the server. Without a sign-in, Vivid answers `401` and the client opens a browser window. There is no API key and no anonymous mode.
 2. You sign in to Vivid Business.
-3. On the Vivid page you see which AI app asks for access, pick the company and choose the data it can read: accounts, transactions, cards.
+3. On the Vivid page you see which AI app asks for access, pick the company and choose what it can do: read accounts, transactions, cards, saved recipients and payment drafts, and create payment drafts.
 4. You give access or deny it.
 5. The assistant sees only the tools for the data you chose.
 
@@ -133,12 +136,26 @@ The page shows the date your access ends. Access also ends when it is not used f
 | `get_card` | One card by its ID, with limits and spend | cards |
 | `list_transactions` | Transactions of the last 90 days on the accounts you can see, newest first | transactions |
 | `get_transaction` | One transaction of the last 90 days by its ID | transactions |
+| `list_recipients` | The company's saved recipients you can see, with their EUR bank accounts | recipients |
+| `list_payment_drafts` | The company's payment drafts you can see | payment drafts |
+| `get_payment_draft` | One payment draft by its ID | payment drafts |
+| `create_payment_draft` | Prepares an EUR SEPA payment from a company EUR account as a draft. It moves no money | create payment drafts |
+| `delete_payment_draft` | Deletes a payment draft you created | create payment drafts |
 
-All six tools are read-only. The assistant sees exactly what you see in the Vivid app, and no more. If you did not choose a data group, its tools are not listed.
+Two tools write: `create_payment_draft` and `delete_payment_draft`. They change only drafts, never money. The assistant sees and does exactly what you can in the Vivid app, and no more. If you did not choose a data group, its tools are not listed.
+
+### Payment drafts
+
+1. You ask the assistant to prepare a payment, for example from an invoice.
+2. The assistant creates a draft: amount in EUR, the recipient's name and IBAN, a payment reference.
+3. The draft appears in the Vivid app under drafts, marked as made through the API.
+4. A person on your team checks it and sends it in the app, with the usual approvals and confirmation. Until then no money moves.
+
+To change a draft, edit it in the app before sending, or delete it and create a new one. The assistant can delete only drafts you created.
 
 ## Security and data
 
-- **Read-only.** No tool moves money or changes data.
+- **No money moves.** No tool sends a payment. Drafts are sent only by a person in the Vivid app. Apart from drafts, the tools only read.
 - **No card numbers.** The server never returns the full card number or the CVV.
 - **Short-lived tokens.** Access tokens are short-lived, and each refresh issues a new refresh token.
 - **No API keys on MCP.** Vivid API keys do not work on `/mcp`. For your own software, use the [Vivid Business API](https://api.prime.vivid.money/sme-integration/docs/).
